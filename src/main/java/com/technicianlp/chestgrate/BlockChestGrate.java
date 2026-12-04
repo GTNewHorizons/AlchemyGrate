@@ -140,7 +140,7 @@ public class BlockChestGrate extends Block {
     private boolean validPosition(World world, int x, int y, int z) {
         Block below = world.getBlock(x, y - 1, z);
         int meta = world.getBlockMetadata(x, y - 1, z);
-        return (below == ConfigBlocks.blockAlchemyFurnace && meta == 0);
+        return (below == ConfigBlocks.blockAlchemyFurnace || below == ConfigBlocks.blockArcaneFurnace) && meta == 0;
     }
 
     @Override

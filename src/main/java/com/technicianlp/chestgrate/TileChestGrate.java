@@ -3,6 +3,7 @@ package com.technicianlp.chestgrate;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
@@ -10,6 +11,7 @@ import net.minecraft.tileentity.TileEntity;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 import thaumcraft.common.tiles.TileAlchemyFurnaceAdvanced;
+import thaumcraft.common.tiles.TileArcaneFurnace;
 
 public class TileChestGrate extends TileEntity implements IInventory {
 
@@ -34,6 +36,16 @@ public class TileChestGrate extends TileEntity implements IInventory {
                         1.0F + this.worldObj.rand.nextFloat() * 0.4F);
                     break;
                 }
+            }
+        } else if (below instanceof TileArcaneFurnace furnace) { // Infernal Furnace
+            // Why the hell does this greedy bastard have 32 inventory slots???
+            ItemStack furnaceItem = furnace.getStackInSlot(0);
+            if (furnaceItem != null) return;
+            for (int i = 0; i < this.contents.length; i++) {
+                ItemStack item = this.contents[i];
+                if (item == null) continue;
+                furnace.addItemsToInventory(decrStackSize(i, 1));
+                break;
             }
         }
     }
@@ -97,7 +109,8 @@ public class TileChestGrate extends TileEntity implements IInventory {
 
         AspectList al = ThaumcraftCraftingManager.getObjectTags(stack);
         al = ThaumcraftCraftingManager.getBonusTags(stack, al);
-        return al.size() != 0;
+        return al.size() != 0 || FurnaceRecipes.smelting()
+            .getSmeltingResult(stack) != null;
     }
 
     @Override
@@ -107,7 +120,7 @@ public class TileChestGrate extends TileEntity implements IInventory {
 
     @Override
     public boolean hasCustomInventoryName() {
-        return this.customName != null && !this.customName.equals("");
+        return this.customName != null && !this.customName.isEmpty();
     }
 
     @Override
