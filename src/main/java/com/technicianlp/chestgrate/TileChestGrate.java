@@ -17,12 +17,13 @@ public class TileChestGrate extends TileEntity implements IInventory {
 
     private final ItemStack[] contents = new ItemStack[5];
     public String customName = null;
+    public static final byte ARCANE = 0, INFERNAL = 1;
 
     @Override
     public void updateEntity() {
         if (this.worldObj.isRemote) return;
         TileEntity below = this.worldObj.getTileEntity(this.xCoord, this.yCoord - 1, this.zCoord);
-        if (below instanceof TileAlchemyFurnaceAdvanced furnace) {
+        if (getBlockMetadata() == ARCANE && below instanceof TileAlchemyFurnaceAdvanced furnace) {
             for (int i = 0; i < this.contents.length; i++) {
                 if (this.contents[i] == null) continue;
                 if (furnace.process(this.contents[i])) {
@@ -37,7 +38,7 @@ public class TileChestGrate extends TileEntity implements IInventory {
                     break;
                 }
             }
-        } else if (below instanceof TileArcaneFurnace furnace) { // Infernal Furnace
+        } else if (getBlockMetadata() == INFERNAL && below instanceof TileArcaneFurnace furnace) { // Infernal Furnace
             // Why the hell does this greedy bastard have 32 inventory slots???
             ItemStack furnaceItem = furnace.getStackInSlot(0);
             if (furnaceItem != null) return;
@@ -107,10 +108,20 @@ public class TileChestGrate extends TileEntity implements IInventory {
             return false;
         }
 
-        AspectList al = ThaumcraftCraftingManager.getObjectTags(stack);
-        al = ThaumcraftCraftingManager.getBonusTags(stack, al);
-        return al.size() != 0 || FurnaceRecipes.smelting()
-            .getSmeltingResult(stack) != null;
+        return isItemValidForGrate(stack, getBlockMetadata());
+    }
+
+    public static boolean isItemValidForGrate(ItemStack stack, int type) {
+        if (type == INFERNAL) {
+            return FurnaceRecipes.smelting()
+                .getSmeltingResult(stack) != null;
+        } else if (type == ARCANE) {
+            AspectList al = ThaumcraftCraftingManager.getObjectTags(stack);
+            al = ThaumcraftCraftingManager.getBonusTags(stack, al);
+            return al.size() != 0;
+        } else {
+            return false;
+        }
     }
 
     @Override
