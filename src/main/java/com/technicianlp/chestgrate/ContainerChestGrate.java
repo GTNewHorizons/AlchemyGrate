@@ -46,8 +46,6 @@ public class ContainerChestGrate extends Container {
             if (!this.mergeItemStack(stack, tile.getSizeInventory(), this.inventorySlots.size(), true)) {
                 return null;
             }
-
-            slot.onSlotChange(stack, stack);
         } else if (TileChestGrate.isItemValidForGrate(stack, tile.getBlockMetadata())) {
             if (!this.mergeItemStack(stack, 0, tile.getSizeInventory(), false)) {
                 return null;
