@@ -14,7 +14,7 @@ public class ContainerChestGrate extends Container {
         this.tile = tile;
 
         for (int i = 0; i < tile.getSizeInventory(); ++i) {
-            this.addSlotToContainer(new SlotChestGrate(tile, i, 44 + i * 18, 20, (short) tile.getBlockMetadata()));
+            this.addSlotToContainer(new SlotChestGrate(tile, i, 44 + i * 18, 20));
         }
 
         for (int y = 0; y < 3; ++y) {
