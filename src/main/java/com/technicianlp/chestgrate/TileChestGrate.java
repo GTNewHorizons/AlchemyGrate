@@ -3,6 +3,7 @@ package com.technicianlp.chestgrate;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
@@ -10,17 +11,19 @@ import net.minecraft.tileentity.TileEntity;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 import thaumcraft.common.tiles.TileAlchemyFurnaceAdvanced;
+import thaumcraft.common.tiles.TileArcaneFurnace;
 
 public class TileChestGrate extends TileEntity implements IInventory {
 
     private final ItemStack[] contents = new ItemStack[5];
     public String customName = null;
+    public static final int ARCANE = 0, INFERNAL = 1;
 
     @Override
     public void updateEntity() {
         if (this.worldObj.isRemote) return;
         TileEntity below = this.worldObj.getTileEntity(this.xCoord, this.yCoord - 1, this.zCoord);
-        if (below instanceof TileAlchemyFurnaceAdvanced furnace) {
+        if (getBlockMetadata() == ARCANE && below instanceof TileAlchemyFurnaceAdvanced furnace) {
             for (int i = 0; i < this.contents.length; i++) {
                 if (this.contents[i] == null) continue;
                 if (furnace.process(this.contents[i])) {
@@ -34,6 +37,16 @@ public class TileChestGrate extends TileEntity implements IInventory {
                         1.0F + this.worldObj.rand.nextFloat() * 0.4F);
                     break;
                 }
+            }
+        } else if (getBlockMetadata() == INFERNAL && below instanceof TileArcaneFurnace furnace) { // Infernal Furnace
+            // Why the hell does this greedy bastard have 32 inventory slots???
+            ItemStack furnaceItem = furnace.getStackInSlot(0);
+            if (furnaceItem != null) return;
+            for (int i = 0; i < this.contents.length; i++) {
+                ItemStack item = this.contents[i];
+                if (item == null) continue;
+                furnace.addItemsToInventory(decrStackSize(i, 1));
+                break;
             }
         }
     }
@@ -95,9 +108,20 @@ public class TileChestGrate extends TileEntity implements IInventory {
             return false;
         }
 
-        AspectList al = ThaumcraftCraftingManager.getObjectTags(stack);
-        al = ThaumcraftCraftingManager.getBonusTags(stack, al);
-        return al.size() != 0;
+        return isItemValidForGrate(stack, getBlockMetadata());
+    }
+
+    public static boolean isItemValidForGrate(ItemStack stack, int type) {
+        if (type == INFERNAL) {
+            return FurnaceRecipes.smelting()
+                .getSmeltingResult(stack) != null;
+        } else if (type == ARCANE) {
+            AspectList al = ThaumcraftCraftingManager.getObjectTags(stack);
+            al = ThaumcraftCraftingManager.getBonusTags(stack, al);
+            return al.size() != 0;
+        } else {
+            return false;
+        }
     }
 
     @Override
@@ -107,7 +131,7 @@ public class TileChestGrate extends TileEntity implements IInventory {
 
     @Override
     public boolean hasCustomInventoryName() {
-        return this.customName != null && !this.customName.equals("");
+        return this.customName != null && !this.customName.isEmpty();
     }
 
     @Override

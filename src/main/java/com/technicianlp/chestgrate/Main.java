@@ -25,7 +25,7 @@ import thaumcraft.common.config.ConfigItems;
     modid = "alchgrate",
     name = "Alchemical Grate",
     version = Tags.VERSION,
-    dependencies = "required-after:Forge@[10.13.4.1448,);required-after:Thaumcraft@[4.2.3.5,)")
+    dependencies = "required-after:Thaumcraft@[4.2.3.5,)")
 public class Main {
 
     @Mod.Instance
@@ -48,7 +48,6 @@ public class Main {
 
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
-        String category = "ARTIFICE";
         ShapedArcaneRecipe recipe;
         if (Loader.isModLoaded("dreamcraft")) {
             recipe = ThaumcraftApi.addArcaneCraftingRecipe(
@@ -92,23 +91,24 @@ public class Main {
 
         ResearchItem research = new ResearchItem(
             "ALCHGRATE",
-            category,
-            new AspectList().add(Aspect.VOID, 1)
-                .add(Aspect.AURA, 1)
-                .add(Aspect.MAGIC, 1)
-                .add(Aspect.ORDER, 1)
-                .add(Aspect.ENTROPY, 1),
+            "ARTIFICE",
+            new AspectList().add(Aspect.VOID, 3)
+                .add(Aspect.AURA, 2)
+                .add(Aspect.MAGIC, 2)
+                .add(Aspect.EXCHANGE, 2),
             4,
             -1,
             0,
             new ItemStack(block));
 
-        ResearchPage page1, page2;
-        page1 = new ResearchPage("tc.research_page.ALCHGRATE.1");
-        page2 = new ResearchPage(recipe);
-
-        research.setPages(page1, page2)
-            .setParents("ADVALCHEMYFURNACE", "HUNGRYCHEST", "GRATE")
+        research
+            .setPages(
+                new ResearchPage("tc.research_page.ALCHGRATE.1"),
+                new ResearchPage(recipe),
+                new ResearchPage("INFERNALFURNACE", "tc.research_page.ALCHGRATE.2"),
+                new ResearchPage("ADVALCHEMYFURNACE", "tc.research_page.ALCHGRATE.3"))
+            .setParents("HUNGRYCHEST", "GRATE")
+            .setParentsHidden("VOIDMETAL")
             .setConcealed()
             .registerResearchItem();
 

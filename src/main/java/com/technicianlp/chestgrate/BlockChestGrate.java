@@ -19,6 +19,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import thaumcraft.common.Thaumcraft;
 import thaumcraft.common.config.ConfigBlocks;
+import thaumcraft.common.tiles.TileArcaneFurnace;
 
 public class BlockChestGrate extends Block {
 
@@ -140,7 +141,7 @@ public class BlockChestGrate extends Block {
     private boolean validPosition(World world, int x, int y, int z) {
         Block below = world.getBlock(x, y - 1, z);
         int meta = world.getBlockMetadata(x, y - 1, z);
-        return (below == ConfigBlocks.blockAlchemyFurnace && meta == 0);
+        return (below == ConfigBlocks.blockAlchemyFurnace || below == ConfigBlocks.blockArcaneFurnace) && meta == 0;
     }
 
     @Override
@@ -154,5 +155,11 @@ public class BlockChestGrate extends Block {
             this.dropBlockAsItem(world, x, y, z, world.getBlockMetadata(x, y, z), 0);
             world.setBlockToAir(x, y, z);
         }
+    }
+
+    @Override
+    public int onBlockPlaced(World world, int x, int y, int z, int side, float subX, float subY, float subZ, int meta) {
+        if (world.getTileEntity(x, y - 1, z) instanceof TileArcaneFurnace) return TileChestGrate.INFERNAL;
+        return TileChestGrate.ARCANE;
     }
 }

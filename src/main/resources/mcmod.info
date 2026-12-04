@@ -3,7 +3,7 @@
 	"modList": [{
 		"modid": "${modId}",
 		"name": "${modName}",
-		"description": "",
+		"description": "A small addon for Thaumcraft 4 that allows easier use of the Advanced Alchemical Furnace and Infernal Furnace.",
 		"version": "${modVersion}",
 		"mcversion": "${minecraftVersion}",
 		"url": "",
