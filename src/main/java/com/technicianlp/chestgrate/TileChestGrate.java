@@ -17,7 +17,7 @@ public class TileChestGrate extends TileEntity implements IInventory {
 
     private final ItemStack[] contents = new ItemStack[5];
     public String customName = null;
-    public static final byte ARCANE = 0, INFERNAL = 1;
+    public static final int ARCANE = 0, INFERNAL = 1;
 
     @Override
     public void updateEntity() {
