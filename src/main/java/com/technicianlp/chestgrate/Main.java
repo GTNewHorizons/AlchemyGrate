@@ -75,52 +75,67 @@ public class Main {
             new ResourceLocation("thaumcraft", "textures/misc/r_eldritch.png"),
             new ResourceLocation("thaumcraft", "textures/gui/gui_researchbackeldritch.png"));
 
-        ItemStack dropper;
-        if (Loader.isModLoaded("Botania")) {
-            dropper = new ItemStack((Item) Item.itemRegistry.getObject("Botania:openCrate"));
+        ShapedArcaneRecipe recipe;
+        if (Loader.isModLoaded("dreamcraft")) {
+            recipe = ThaumcraftApi.addArcaneCraftingRecipe(
+                "ALCHGRATE",
+                new ItemStack(block),
+                new AspectList().add(Aspect.ORDER, 50)
+                    .add(Aspect.ENTROPY, 50)
+                    .add(Aspect.EARTH, 25),
+                "TGT",
+                "VSV",
+                "TCT",
+                'V',
+                "plateVoid",
+                'T',
+                "screwThaumium",
+                'G',
+                Loader.isModLoaded("Botania") ? new ItemStack((Item) Item.itemRegistry.getObject("Botania:openCrate"))
+                    : new ItemStack(Blocks.dropper),
+                'S',
+                new ItemStack(ConfigItems.itemShard, 1, 6),
+                'C',
+                new ItemStack(ConfigBlocks.blockChestHungry));
         } else {
-            dropper = new ItemStack(Blocks.dropper);
+            recipe = ThaumcraftApi.addArcaneCraftingRecipe(
+                "ALCHGRATE",
+                new ItemStack(block),
+                new AspectList().add(Aspect.ORDER, 50)
+                    .add(Aspect.ENTROPY, 50),
+                "VGV",
+                "VSV",
+                "VCV",
+                'V',
+                new ItemStack(ConfigItems.itemResource, 1, 16),
+                'G',
+                new ItemStack(ConfigBlocks.blockMetalDevice, 1, 5),
+                'S',
+                new ItemStack(ConfigItems.itemShard, 1, 6),
+                'C',
+                new ItemStack(ConfigBlocks.blockChestHungry));
         }
-
-        ShapedArcaneRecipe recipe = ThaumcraftApi.addArcaneCraftingRecipe(
-            "ALCHGRATE",
-            new ItemStack(this.block, 1),
-            new AspectList().add(Aspect.ORDER, 50)
-                .add(Aspect.ENTROPY, 50)
-                .add(Aspect.EARTH, 25),
-            "TGT",
-            "VSV",
-            "TCT",
-            'V',
-            "plateVoid",
-            'T',
-            "screwThaumium",
-            'G',
-            dropper,
-            'S',
-            new ItemStack(ConfigItems.itemShard, 1, 6),
-            'C',
-            new ItemStack(ConfigBlocks.blockChestHungry));
 
         ResearchItem research = new ResearchItem(
             "ALCHGRATE",
             category,
-            new AspectList().add(Aspect.VOID, 1)
-                .add(Aspect.AURA, 1)
-                .add(Aspect.MAGIC, 1)
-                .add(Aspect.ORDER, 1)
-                .add(Aspect.ENTROPY, 1),
+            new AspectList().add(Aspect.VOID, 3)
+                .add(Aspect.AURA, 2)
+                .add(Aspect.MAGIC, 2)
+                .add(Aspect.EXCHANGE, 2),
             4,
             -1,
             0,
             new ItemStack(block));
 
-        ResearchPage page1, page2;
-        page1 = new ResearchPage("tc.research_page.ALCHGRATE.1");
-        page2 = new ResearchPage(recipe);
-
-        research.setPages(page1, page2)
-            .setParents("ADVALCHEMYFURNACE", "HUNGRYCHEST", "GRATE")
+        research
+            .setPages(
+                new ResearchPage("tc.research_page.ALCHGRATE.1"),
+                new ResearchPage(recipe),
+                new ResearchPage("INFERNALFURNACE", "tc.research_page.ALCHGRATE.2"),
+                new ResearchPage("ADVALCHEMYFURNACE", "tc.research_page.ALCHGRATE.3"))
+            .setParents("HUNGRYCHEST", "GRATE")
+            .setParentsHidden("VOIDMETAL")
             .setConcealed()
             .registerResearchItem();
 
