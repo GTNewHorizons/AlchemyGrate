@@ -141,7 +141,9 @@ public class TileChestGrate extends TileEntity implements IInventory {
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer player) {
-        return player.getDistanceSq(this.xCoord, this.yCoord, this.zCoord) <= 64;
+        return player.worldObj == this.worldObj
+            && this.worldObj.getTileEntity(this.xCoord, this.yCoord, this.zCoord) == this
+            && player.getDistanceSq(this.xCoord, this.yCoord, this.zCoord) <= 64;
     }
 
     @Override
