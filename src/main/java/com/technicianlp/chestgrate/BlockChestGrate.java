@@ -107,7 +107,7 @@ public class BlockChestGrate extends Block {
         IInventory tile = (IInventory) world.getTileEntity(x, y, z);
         if (tile != null) {
             for (int i1 = 0; i1 < tile.getSizeInventory(); ++i1) {
-                ItemStack itemstack = tile.getStackInSlot(i1);
+                ItemStack itemstack = tile.getStackInSlotOnClosing(i1);
                 if (itemstack != null) {
                     float xOff = this.random.nextFloat() * 0.8F + 0.1F;
                     float yOff = this.random.nextFloat() * 0.8F + 0.1F;
